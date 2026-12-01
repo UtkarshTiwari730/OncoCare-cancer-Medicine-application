@@ -1,0 +1,29 @@
+{
+  "name": "cancer-medicine-backend",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Backend API for Cancer Medicine Web App",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "keywords": [
+    "cancer",
+    "medicine",
+    "healthcare",
+    "api"
+  ],
+  "author": "Utkarsh Tiwari",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.5",
+    "dotenv": "^17.4.2",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongodb": "^7.9.1",
+    "mongoose": "^9.10.3",
+    "multer": "^2.5.0"
+  }
+}
