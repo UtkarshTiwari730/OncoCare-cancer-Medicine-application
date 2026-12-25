@@ -12,3 +12,9 @@ build/
 
 # Logs
 *.log
+
+backend/src/uploads/
+git-status.txt
+.env
+.env.*
+node_modules/

@@ -11,6 +11,7 @@ import Register from "./pages/Register";
 import Login from "./pages/login";
 import PatientDashboard from "./pages/PatientDashboard";
 import PharmacyDashboard from "./pages/PharmacyDashboard";
+import AdminDashboard from "./pages/AdminDashboard";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 const API_URL = "http://localhost:5000/api/medicines";
@@ -211,6 +212,14 @@ function App() {
             </ProtectedRoute>
           }
         />
+        <Route
+  path="/admin-dashboard"
+  element={
+    <ProtectedRoute role="admin">
+      <AdminDashboard />
+    </ProtectedRoute>
+  }
+/>
       </Routes>
     </BrowserRouter>
   );

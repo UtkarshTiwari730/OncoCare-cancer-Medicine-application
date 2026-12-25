@@ -10,14 +10,24 @@ const prescriptionSchema = new mongoose.Schema(
       index: true,
     },
 
+    pharmacy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Pharmacy",
+      required: true,
+      index: true,
+    },
+
     fileName: {
       type: String,
       required: true,
+      trim: true,
+      maxlength: 255,
     },
 
     filePath: {
       type: String,
       required: true,
+      match: /^[0-9a-f-]{36}\.(pdf|jpg|png)$/i,
     },
 
     fileType: {
@@ -43,11 +53,26 @@ const prescriptionSchema = new mongoose.Schema(
       type: String,
       maxlength: 500,
       default: "",
+      trim: true,
     },
 
     reviewedAt: {
       type: Date,
       default: null,
+    },
+
+    // Optional prescription expiry date
+    expiresAt: {
+      type: Date,
+      default: null,
+    },
+
+    // Links a corrected upload to the previously rejected prescription
+    resubmittedFrom: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Prescription",
+      default: null,
+      index: true,
     },
   },
   {

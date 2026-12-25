@@ -76,11 +76,13 @@ function Login() {
       localStorage.setItem("token", data.token);
       localStorage.setItem("user", JSON.stringify(data.user));
 
-      if (data.user.role === "pharmacy") {
-        navigate("/pharmacy-dashboard");
-      } else {
-        navigate("/patient-dashboard");
-      }
+      if (data.user.role === "admin") {
+  navigate("/admin-dashboard");
+} else if (data.user.role === "pharmacy") {
+  navigate("/pharmacy-dashboard");
+} else {
+  navigate("/patient-dashboard");
+}
     } catch (error) {
       console.error("Login error:", error);
       setMessage(error.message || "Something went wrong.");
@@ -109,6 +111,7 @@ function Login() {
           >
             <option value="patient">Patient</option>
             <option value="pharmacy">Pharmacy</option>
+            <option value="admin">Admin</option>
           </select>
 
           <input
@@ -140,25 +143,41 @@ function Login() {
               }}
             />
 
-            <button
-              type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              aria-label={showPassword ? "Hide password" : "Show password"}
-              title={showPassword ? "Hide password" : "Show password"}
-              style={{
-                position: "absolute",
-                right: "10px",
-                top: "50%",
-                transform: "translateY(-50%)",
-                border: "none",
-                background: "transparent",
-                cursor: "pointer",
-                fontSize: "20px",
-                padding: "5px",
-              }}
-            >
-              {showPassword ? "🙈" : "👁️"}
-            </button>
+         
+<button
+  type="button"
+  onClick={() => setShowPassword(!showPassword)}
+  aria-label={showPassword ? "Hide password" : "Show password"}
+  title={showPassword ? "Hide password" : "Show password"}
+  style={{
+    position: "absolute",
+    right: "10px",
+    top: "50%",
+    transform: "translateY(-50%)",
+    border: "none",
+    background: "transparent",
+    cursor: "pointer",
+    padding: "5px",
+    color: "#64748b",
+    display: "flex",
+    alignItems: "center",
+  }}
+>
+  {showPassword ? (
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 3l18 18" />
+      <path d="M10.6 10.6a2 2 0 002.8 2.8" />
+      <path d="M9.9 5.2A10.8 10.8 0 0112 5c5 0 9 4.5 10 7-0.4 1-1.2 2.2-2.4 3.4" />
+      <path d="M6.2 6.2C3.8 7.7 2.4 10 2 12c1 2.5 5 7 10 7 1.3 0 2.5-.3 3.6-.8" />
+    </svg>
+  ) : (
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  )}
+</button>
+
           </div>
 
           <label

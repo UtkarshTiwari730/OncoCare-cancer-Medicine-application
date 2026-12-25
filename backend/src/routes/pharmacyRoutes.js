@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import protect from "../middleware/authmiddleware.js";
 import Pharmacy from "../models/pharmacy.js";
 import Inventory from "../models/Inventory.js";
+import Prescription from "../models/prescription.js";
 
 const router = express.Router();
 
@@ -168,5 +169,132 @@ router.get("/profile", checkPharmacyRole, async (req, res) => {
     });
   }
 });
+// Get prescriptions assigned to the logged-in pharmacy
+router.get("/prescriptions", checkPharmacyRole, async (req, res) => {
+  try {
+    const pharmacy = await Pharmacy.findOne({
+      owner: req.user.userId,
+    });
+
+    if (!pharmacy) {
+      return res.status(404).json({
+        success: false,
+        message: "Pharmacy profile not found.",
+      });
+    }
+
+    const prescriptions = await Prescription.find({
+      pharmacy: pharmacy._id,
+    })
+      .select("-filePath")
+      .populate("patient", "name email phone")
+      .populate("reviewedBy", "name")
+      .sort({ createdAt: -1 })
+      .lean();
+
+    return res.status(200).json({
+      success: true,
+      prescriptions,
+    });
+  } catch (error) {
+    console.error("Pharmacy prescriptions fetch error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch prescription requests.",
+    });
+  }
+});
+
+
+// Approve or reject a prescription assigned to this pharmacy
+router.patch(
+  "/prescriptions/:id/status",
+  checkPharmacyRole,
+  async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { status, reviewNote = "" } = req.body || {};
+
+      if (!mongoose.Types.ObjectId.isValid(id)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid prescription ID.",
+        });
+      }
+
+      if (!["approved", "rejected"].includes(status)) {
+        return res.status(400).json({
+          success: false,
+          message: "Status must be approved or rejected.",
+        });
+      }
+
+      if (
+        typeof reviewNote !== "string" ||
+        reviewNote.length > 500
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Review note must be a string of maximum 500 characters.",
+        });
+      }
+
+      const pharmacy = await Pharmacy.findOne({
+        owner: req.user.userId,
+      });
+
+      if (!pharmacy) {
+        return res.status(404).json({
+          success: false,
+          message: "Pharmacy profile not found.",
+        });
+      }
+
+      const prescription = await Prescription.findOneAndUpdate(
+        {
+          _id: id,
+          pharmacy: pharmacy._id,
+          status: "pending",
+        },
+        {
+          $set: {
+            status,
+            reviewedBy: req.user.userId,
+            reviewNote: reviewNote.trim(),
+            reviewedAt: new Date(),
+          },
+        },
+        {
+          new: true,
+          runValidators: true,
+        }
+      )
+        .populate("patient", "name email phone")
+        .populate("pharmacy", "pharmacyName city")
+        .populate("reviewedBy", "name");
+
+      if (!prescription) {
+        return res.status(404).json({
+          success: false,
+          message: "Prescription not found or is no longer pending.",
+        });
+      }
+
+      return res.status(200).json({
+        success: true,
+        message: `Prescription ${status} successfully.`,
+        prescription,
+      });
+    } catch (error) {
+      console.error("Pharmacy prescription review error:", error);
+
+      return res.status(500).json({
+        success: false,
+        message: "Failed to update prescription status.",
+      });
+    }
+  }
+);
 
 export default router;

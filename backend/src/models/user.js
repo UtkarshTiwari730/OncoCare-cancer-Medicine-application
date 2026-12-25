@@ -1,4 +1,3 @@
-
 import mongoose from "mongoose";
 
 const userSchema = new mongoose.Schema(
@@ -7,7 +6,7 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
-      maxlength: 100
+      maxlength: 100,
     },
 
     email: {
@@ -15,32 +14,48 @@ const userSchema = new mongoose.Schema(
       required: true,
       unique: true,
       lowercase: true,
-      trim: true
+      trim: true,
+      maxlength: 254,
     },
 
     password: {
       type: String,
-      required: true
-      
+      required: true,
+      select: false,
     },
 
     phone: {
       type: String,
       trim: true,
-      maxlength: 20
+      maxlength: 20,
+      default: "",
+    },
+
+    address: {
+      type: String,
+      trim: true,
+      maxlength: 300,
+      default: "",
     },
 
     role: {
       type: String,
       enum: ["patient", "pharmacy", "admin"],
-      default: "patient"
-    }
+      default: "patient",
+      required: true,
+    },
+
+    isActive: {
+      type: Boolean,
+      default: true,
+    },
   },
   {
-    timestamps: true
+    timestamps: true,
   }
 );
 
-const User = mongoose.model("User", userSchema);
+const User =
+  mongoose.models.User || mongoose.model("User", userSchema);
 
 export default User;

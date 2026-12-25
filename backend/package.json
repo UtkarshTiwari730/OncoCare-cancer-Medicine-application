@@ -24,6 +24,7 @@
     "jsonwebtoken": "^9.0.3",
     "mongodb": "^7.9.1",
     "mongoose": "^9.10.3",
-    "multer": "^2.5.0"
+    "multer": "^2.5.0",
+    "razorpay": "^2.9.9"
   }
 }
