@@ -4,7 +4,7 @@ import mongoose from "mongoose";
 import protect from "../middleware/authmiddleware.js";
 import Pharmacy from "../models/pharmacy.js";
 import Inventory from "../models/Inventory.js";
-import Prescription from "../models/prescription.js";
+import Prescription from "../models/Prescription.js";
 
 const router = express.Router();
 
