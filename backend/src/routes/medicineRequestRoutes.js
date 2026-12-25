@@ -46,7 +46,9 @@ const upload = multer({
     const expectedExtension = allowedTypes[file.mimetype];
 
     if (!expectedExtension || extension !== expectedExtension) {
-      return cb(new Error("Only PDF, JPG and PNG files are allowed."));
+      const error = new Error("Only PDF, JPG and PNG files are allowed.");
+      error.status = 400;
+      return cb(error);
     }
 
     cb(null, true);

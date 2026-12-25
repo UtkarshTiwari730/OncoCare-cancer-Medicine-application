@@ -2,9 +2,9 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-const API_URL = "http://localhost:5000/api/medicines/search";
-const PRESCRIPTION_URL = "http://localhost:5000/api/prescriptions";
-const BASE_URL = "http://localhost:5000/api";
+const API_URL = "/api/medicines/search";
+const PRESCRIPTION_URL = "/api/prescriptions";
+const BASE_URL = "/api";
 
 const loadRazorpayScript = () =>
   new Promise((resolve) => {

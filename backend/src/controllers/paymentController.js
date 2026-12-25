@@ -4,10 +4,18 @@ import Razorpay from "razorpay";
 import crypto from "crypto";
 import Order from "../models/order.js";
 
-const razorpay = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID,
-  key_secret: process.env.RAZORPAY_KEY_SECRET,
-});
+// Created on first use so the server still starts without payment keys.
+let razorpayClient;
+const getRazorpay = () => {
+  if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
+    throw new Error("RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET are not set");
+  }
+  razorpayClient ??= new Razorpay({
+    key_id: process.env.RAZORPAY_KEY_ID,
+    key_secret: process.env.RAZORPAY_KEY_SECRET,
+  });
+  return razorpayClient;
+};
 
 // Create Razorpay Payment Order using actual OncoCare order
 export const createPaymentOrder = async (req, res) => {
@@ -69,7 +77,7 @@ export const createPaymentOrder = async (req, res) => {
       });
     }
 
-    const razorpayOrder = await razorpay.orders.create({
+    const razorpayOrder = await getRazorpay().orders.create({
       amount: amountInPaise,
       currency: "INR",
       receipt: `oncocare_${order._id}`,
@@ -164,7 +172,7 @@ export const verifyPayment = async (req, res) => {
     }
 
     // Confirm payment details directly with Razorpay
-    const payment = await razorpay.payments.fetch(razorpay_payment_id);
+    const payment = await getRazorpay().payments.fetch(razorpay_payment_id);
 
     if (
       payment.order_id !== razorpay_order_id ||

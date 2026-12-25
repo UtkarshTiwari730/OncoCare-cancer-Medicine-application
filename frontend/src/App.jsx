@@ -14,7 +14,7 @@ import PharmacyDashboard from "./pages/PharmacyDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import ProtectedRoute from "./components/ProtectedRoute";
 
-const API_URL = "http://localhost:5000/api/medicines";
+const API_URL = "/api/medicines";
 
 function Home() {
   const [medicines, setMedicines] = useState([]);
