@@ -6,6 +6,7 @@ import Order from "../models/order.js";
 import Notification from "../models/Notification.js";
 import Inventory from "../models/Inventory.js";
 import Pharmacy from "../models/pharmacy.js";
+import restock from "../services/restock.js";
 import protect from "../middleware/authmiddleware.js";
 
 const router = express.Router();
@@ -246,6 +247,7 @@ router.patch("/:orderId/status", async (req, res) => {
 
     // Prevent processing unpaid Razorpay orders
     if (
+      status !== "cancelled" &&
       order.paymentMethod === "razorpay" &&
       order.paymentStatus !== "paid"
     ) {
@@ -274,6 +276,8 @@ router.patch("/:orderId/status", async (req, res) => {
     });
 
     await order.save();
+
+    if (status === "cancelled") await restock(order);
 
     await Notification.create({
       patient: order.patient,

@@ -8,6 +8,8 @@ import Medicine from "../models/medicine.js";
 import Prescription from "../models/prescription.js";
 import Order from "../models/order.js";
 import Pharmacy from "../models/pharmacy.js";
+import Notification from "../models/Notification.js";
+import restock from "../services/restock.js";
 //import Medicine from "../models/medicine.js";
 
 const router = express.Router();
@@ -107,11 +109,13 @@ router.get("/patients/search", async (req, res) => {
       });
     }
 
+    const safeSearch = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
     const patients = await User.find({
       role: "patient",
       $or: [
-        { name: { $regex: search, $options: "i" } },
-        { email: { $regex: search, $options: "i" } },
+        { name: { $regex: safeSearch, $options: "i" } },
+        { email: { $regex: safeSearch, $options: "i" } },
       ],
     })
       .select("-password")
@@ -973,8 +977,45 @@ router.patch("/orders/:id/status", async (req, res) => {
       });
     }
 
+    if (order.status === status) {
+      return res.status(200).json({ success: true, message: "Order status unchanged", order });
+    }
+
+    // Its stock has already been returned, so it cannot be reopened.
+    if (order.status === "cancelled") {
+      return res.status(400).json({
+        success: false,
+        message: "A cancelled order cannot be reopened",
+      });
+    }
+
+    const message =
+      status === "pending"
+        ? "Your order is pending."
+        : status === "processing"
+          ? "Your order is now being prepared."
+          : `Your order has been ${status}.`;
+
     order.status = status;
+    order.trackingHistory.push({ status, message, updatedBy: req.user.userId });
     await order.save();
+
+    if (status === "cancelled") await restock(order);
+
+    if (status !== "pending") {
+      await Notification.create({
+        patient: order.patient,
+        order: order._id,
+        message,
+        type: status,
+      });
+    }
+
+    await order.populate([
+      { path: "patient", select: "name email phone" },
+      { path: "items.medicine", select: "name strength brandName" },
+      { path: "items.pharmacy", select: "pharmacyName phone address city" },
+    ]);
 
     res.status(200).json({
       success: true,

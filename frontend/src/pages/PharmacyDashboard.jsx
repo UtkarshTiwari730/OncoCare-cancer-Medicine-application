@@ -2,7 +2,7 @@
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 
-const API_URL = "http://localhost:5000";
+const API_URL = "";
 
 function PharmacyDashboard() {
   const navigate = useNavigate();
@@ -320,6 +320,44 @@ const handleSavePharmacyProfile = async (event) => {
     loadPrescriptions();
   };
 
+  const handleViewPrescription = async (prescriptionId) => {
+    const newTab = window.open("about:blank", "_blank");
+
+    if (!newTab) {
+      alert("Please allow pop-ups to view the prescription.");
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        `${API_URL}/api/prescriptions/${prescriptionId}/file`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(
+          data.message || "Unable to open prescription."
+        );
+      }
+
+      const fileBlob = await response.blob();
+      const fileUrl = URL.createObjectURL(fileBlob);
+
+      newTab.location.href = fileUrl;
+
+      setTimeout(() => {
+        URL.revokeObjectURL(fileUrl);
+      }, 60000);
+    } catch (err) {
+      newTab.close();
+      alert(err.message);
+    }
+  };
+
   const handleUpdatePrescriptionStatus = async (
     prescriptionId,
     status
@@ -350,47 +388,6 @@ const handleSavePharmacyProfile = async (event) => {
           }),
         }
       );
-
-const handleViewPrescription = async (prescriptionId) => {
-  const newTab = window.open("about:blank", "_blank");
-
-  if (!newTab) {
-    alert("Please allow pop-ups to view the prescription.");
-    return;
-  }
-
-  try {
-    const response = await fetch(
-      `${API_URL}/api/prescriptions/${prescriptionId}/file`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
-    // ---------------- ADD MEDICINE ---------------
-
-    if (!response.ok) {
-      const data = await response.json();
-      throw new Error(
-        data.message || "Unable to open prescription."
-      );
-    }
-
-    const fileBlob = await response.blob();
-    const fileUrl = URL.createObjectURL(fileBlob);
-
-    newTab.location.href = fileUrl;
-
-    setTimeout(() => {
-      URL.revokeObjectURL(fileUrl);
-    }, 60000);
-  } catch (err) {
-    newTab.close();
-    alert(err.message);
-  }
-};
-
 
       const data = await response.json();
 
