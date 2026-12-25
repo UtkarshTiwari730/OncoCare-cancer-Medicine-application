@@ -7,13 +7,19 @@ dotenv.config();
 
 const createAdmin = async () => {
   try {
-    await mongoose.connect(process.env.MONGO_URI="mongodb+srv://utkarsht276_db_user:Goodboy@cluster0.m2nnpqr.mongodb.net/cancer_medicine?retryWrites=true&w=majority");
-        
-    // JWT_SECRET=oncoCare_dev_secret_2026_change_this_to_a_long_random_value
-   
+    const {
+      MONGO_URI,
+      ADMIN_EMAIL: email,
+      ADMIN_PASSWORD: password,
+    } = process.env;
 
-    const email = "rajju69@gmail.com";
-    const password = "rajjubeta69";
+    if (!MONGO_URI || !email || !password) {
+      console.error("Set MONGO_URI, ADMIN_EMAIL and ADMIN_PASSWORD first.");
+      process.exitCode = 1;
+      return;
+    }
+
+    await mongoose.connect(MONGO_URI);
 
     const existingAdmin = await User.findOne({ email });
 
@@ -33,7 +39,6 @@ const createAdmin = async () => {
 
     console.log("Admin account created successfully.");
     console.log("Email:", email);
-    console.log("Password:", password);
   } catch (error) {
     console.error("Admin creation failed:", error.message);
   } finally {

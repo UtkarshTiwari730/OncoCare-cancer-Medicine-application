@@ -5,7 +5,7 @@ import path from "path";
 import fs from "fs";
 import { randomUUID } from "crypto";
 
-import Prescription from "../models/prescription.js";
+import Prescription from "../models/Prescription.js";
 import Pharmacy from "../models/pharmacy.js";
 import protect from "../middleware/authmiddleware.js"
 import mongoose from "mongoose";;

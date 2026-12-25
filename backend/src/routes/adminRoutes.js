@@ -5,7 +5,7 @@ import mongoose from "mongoose";
 import User from "../models/user.js";
 import Medicine from "../models/medicine.js";
 //import Prescription from "../models/Prescription.js";
-import Prescription from "../models/prescription.js";
+import Prescription from "../models/Prescription.js";
 import Order from "../models/order.js";
 import Pharmacy from "../models/pharmacy.js";
 //import Medicine from "../models/medicine.js";
